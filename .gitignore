@@ -1,0 +1,9 @@
+.venv/
+data/
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.vercel
+web/public/data/
+.env*
