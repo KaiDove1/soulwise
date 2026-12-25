@@ -1,0 +1,7 @@
+duckdb==2.0.1
+numpy
+pyarrow
+lightgbm
+scikit-learn
+requests
+tzdata

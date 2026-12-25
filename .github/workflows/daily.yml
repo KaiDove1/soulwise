@@ -1,0 +1,93 @@
+name: Daily data refresh
+
+# Pulls new matches, scores purchases, rebuilds the site JSON and triggers a site deploy.
+# State (day cells, model files) lives in the `pipeline-state` release; site JSON on the `data` branch.
+
+on:
+  schedule:
+    - cron: "30 9 * * *"     # every day 09:30 UTC
+  workflow_dispatch:
+    inputs:
+      retrain:
+        description: Retrain the model and rerun validation
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DLWPA_DAY_PARTS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Restore pipeline state
+        run: |
+          mkdir -p data
+          if gh release download pipeline-state -p state.tar.gz -D /tmp 2>/dev/null; then
+            tar -xzf /tmp/state.tar.gz -C data
+          else
+            echo "No saved state yet: first run trains a model and starts the backfill."
+          fi
+
+      - name: Decide whether to retrain   # Mondays, on request, or when no model exists
+        id: mode
+        run: |
+          if [ "${{ inputs.retrain }}" = "true" ] || [ "$(date -u +%u)" = "1" ] || [ ! -f data/models/fold0.txt ]; then
+            echo "retrain=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "retrain=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Retrain and validate
+        if: steps.mode.outputs.retrain == 'true'
+        working-directory: pipeline
+        run: |
+          python -m dlwpa.cli daily --retrain --days 30 --max-new-days 2
+          python -m dlwpa.cli validate
+          rm -rf ../data/scored ../data/raw
+
+      - name: Score new days
+        working-directory: pipeline
+        run: python -m dlwpa.cli daily --days 30 --max-new-days 2 --no-scored
+
+      - name: Save pipeline state
+        run: |
+          find data/cells -mindepth 1 -maxdepth 1 -type d | sort | head -n -40 | xargs -r rm -rf
+          tar -czf /tmp/state.tar.gz -C data cells models $( [ -f data/validation.json ] && echo validation.json )
+          gh release view pipeline-state >/dev/null 2>&1 || gh release create pipeline-state --title "Pipeline state" --notes "Machine-managed. Day cells and model files for the daily job."
+          gh release upload pipeline-state /tmp/state.tar.gz --clobber
+
+      - name: Publish site data to the data branch
+        run: |
+          cd data/site
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site data $(date -u +%F)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
+
+      - name: Trigger site deploy
+        run: |
+          date -u +%FT%TZ > web/data-stamp.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data-stamp.txt
+          git commit -q -m "Refresh site data"
+          git push
