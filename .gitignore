@@ -7,3 +7,6 @@ __pycache__/
 .vercel
 web/public/data/
 .env*
+
+.vercel
+.env*
