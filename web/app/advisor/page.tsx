@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">What should I buy now?</h1>
+        <h1 className="display text-4xl">What should I buy now?</h1>
         <p className="max-w-3xl text-sm text-muted">
           Tell us the situation. Items at your price are ranked by win probability added for this hero, adjusted for
           timing, whether you are ahead or behind, and who you are playing against.

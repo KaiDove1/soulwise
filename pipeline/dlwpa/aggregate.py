@@ -214,6 +214,16 @@ def write_view(ix, out, main, vs, hero, D, floors=None):
             rows.append(item_row(ix, k, n, agg("wins"), agg("sp"), agg("sr"), agg("st"), matches, post, sd, neff, ws, ts, vr))
         rows.sort(key=lambda r: -r["b"])
         hid = 0 if h < 0 else ix.h_ids[h]
+        if h >= 0:
+            # every enemy's shift for every listed item, in hundredths of a point, for the opponent filter
+            q = lambda a, ok: [int(round(float(x) * 1e4)) if o else None for x, o in zip(a, ok)]
+            vsm = {}
+            for r in rows:
+                k = ix.ipos[r["i"]]
+                ok = (E["n_v"][h, k] >= 300) & np.isfinite(E["d_v"][h, k]) & np.isfinite(E["sd_v"][h, k])
+                if ok.any():
+                    vsm[r["i"]] = [q(E["d_v"][h, k], ok), q(E["sd_v"][h, k], ok)]
+            (out / f"v{hid}.json").write_text(json.dumps({"hero": hid, "enemies": ix.h_ids, "items": vsm}, separators=(",", ":")))
         wr = None if h < 0 else r2(hw[h] / hm[h])
         (out / f"h{hid}.json").write_text(json.dumps(
             {"hero": hid, "matches": int(matches), "wr": wr, "items": rows}, separators=(",", ":")))

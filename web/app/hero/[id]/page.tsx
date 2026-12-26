@@ -29,7 +29,7 @@ export default async function HeroPage({ params }: Props) {
       <div className="flex items-center gap-4">
         {h.img ? <img src={h.img} alt="" width={52} height={52} className="rounded-md" /> : null}
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{h.name} items</h1>
+          <h1 className="display text-4xl">{h.name} items</h1>
           <p className="text-sm text-muted">Most built versus highest win probability added, at each price.</p>
         </div>
       </div>

@@ -13,7 +13,7 @@ export default function ItemsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">All items</h1>
+        <h1 className="display text-4xl">All items</h1>
         <p className="max-w-3xl text-sm text-muted">
           Across every hero. Each purchase is still compared only with same-price purchases on the same hero, so a
           strong item on a few heroes shows up here without being diluted by who tends to buy it.

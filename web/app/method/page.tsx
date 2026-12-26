@@ -12,7 +12,7 @@ export default function Method() {
   const rel = v.reliability ?? [];
   return (
     <div className="prose-body">
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">Method and validation</h1>
+      <h1 className="display text-4xl">Method and validation</h1>
       <p>
         An item&apos;s win rate mixes two things: what the item does, and who buys it. Expensive items are bought by
         players who are already ahead, so they look strong. Catch-up items look weak. {SITE_NAME} separates the two.

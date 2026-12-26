@@ -62,3 +62,10 @@ export interface Meta {
   patches: { title: string; date: string; link: string }[];
   validation: Validation;
 }
+
+/** Per-enemy shifts for every item on one hero, in hundredths of a point. Arrays follow `enemies`. */
+export interface VsFile {
+  hero: number;
+  enemies: number[];
+  items: Record<string, [shift: (number | null)[], sd: (number | null)[]]>;
+}
