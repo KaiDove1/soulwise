@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <div className="space-y-10">
       <section className="mx-auto max-w-2xl space-y-5 pb-2 pt-6 text-center lg:pt-12">
-        <h1 className="display text-5xl md:text-6xl">Find what actually wins.</h1>
+        <h1 className="display text-5xl md:text-6xl">Find the items that actually win.</h1>
         <p className="text-lg leading-relaxed text-soft">
           Win rates mostly show who was already ahead.{" "}
           <Link href="/method" className="font-semibold text-pos hover:underline">Win Probability Added</Link> shows how
