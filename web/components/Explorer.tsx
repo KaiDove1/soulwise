@@ -3,7 +3,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import type { Hero, HeroFile, Item, ItemRow, VsFile, WindowMeta } from "@/lib/types";
 import { compact, DEFAULT_BAND, DEFAULT_WINDOW, fmt } from "@/lib/site";
 import { useQuery } from "@/lib/url";
-import { ItemIcon, Verdict, Wpa, WpaBar } from "./bits";
+import { confidence, ItemIcon, Wpa, WpaBar, WpaCell } from "./bits";
 
 /** A row after the opponent filter: `shift` is what the chosen enemies add to the usual WPA. */
 export type Row = ItemRow & { shift?: number };
@@ -112,12 +112,10 @@ export function OpponentPicker({ ctx, heroId, enemies, setEnemies }: { ctx: Ctx;
   const list = useMemo(() => ctx.heroes.filter((h) => h.id !== heroId).sort((x, y) => x.name.localeCompare(y.name)), [ctx.heroes, heroId]);
   return (
     <div className="w-full space-y-2">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted">Against</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="pl-1 text-muted">Against</span>
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="opponent-grid"
-          className={`flex items-center gap-2 rounded-md border px-3 py-[7px] transition-colors ${
-            open ? "border-accent bg-raised" : "border-line bg-raised hover:border-muted"
-          }`}>
+          className={`chip px-3 py-2 font-medium transition-colors ${open ? "border-accent" : "hover:border-edge"}`}>
           {enemies.length ? "Add or change" : "Any opponent"}
           <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`}>
             <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -127,7 +125,7 @@ export function OpponentPicker({ ctx, heroId, enemies, setEnemies }: { ctx: Ctx;
           const h = heroOf(id);
           return h ? (
             <button key={id} onClick={() => toggle(id)} aria-label={`Remove ${h.name}`}
-              className="flex items-center gap-1.5 rounded-md border border-accent/70 bg-accent/15 py-0.5 pl-0.5 pr-2 transition-colors hover:bg-accent/25">
+              className="chip border-accent/60 bg-accent/10 py-1 pl-1 pr-2.5 font-medium transition-colors hover:bg-accent/20">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {h.img ? <img src={h.img} alt="" width={26} height={26} className="rounded" /> : null}
               {h.name}
@@ -167,19 +165,20 @@ export function OpponentPicker({ ctx, heroId, enemies, setEnemies }: { ctx: Ctx;
 }
 
 export function Filters({ ctx, w, band, setW, setBand }: { ctx: Ctx; w: number; band: string; setW: (n: number) => void; setBand: (s: string) => void }) {
+  const sel = "border-0 bg-transparent py-2 pl-1 pr-7 font-medium";
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <label className="flex items-center gap-2 text-muted">
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="chip pl-3 text-muted">
         Period
-        <select value={w} onChange={(e) => setW(+e.target.value)}>
+        <select value={w} onChange={(e) => setW(+e.target.value)} className={sel}>
           {ctx.windows.map((x) => (
             <option key={x.days} value={x.days}>Last {x.days} days{x.n_days < x.days ? ` (${x.n_days} so far)` : ""}</option>
           ))}
         </select>
       </label>
-      <label className="flex items-center gap-2 text-muted">
+      <label className="chip pl-3 text-muted">
         Rank
-        <select value={band} onChange={(e) => setBand(e.target.value)}>
+        <select value={band} onChange={(e) => setBand(e.target.value)} className={sel}>
           {Object.entries(ctx.bands).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
@@ -222,7 +221,7 @@ function Splits({ title, labels, rows, base }: { title: string; labels: string[]
 function Detail({ row, ctx }: { row: ItemRow; ctx: Ctx }) {
   const heroName = (id: number) => ctx.heroes.find((h) => h.id === id)?.name ?? `Hero ${id}`;
   return (
-    <div className="grid gap-6 bg-raised/50 p-4 md:grid-cols-3">
+    <div className="grid gap-6 bg-bg/60 p-4 md:grid-cols-3">
       <Splits title="By game situation at purchase" labels={ctx.wpLabels} rows={row.wb} base={row.b} />
       <Splits title="By purchase time (minutes)" labels={ctx.timeLabels} rows={row.tb} base={row.b} />
       <div>
@@ -247,6 +246,8 @@ function Detail({ row, ctx }: { row: ItemRow; ctx: Ctx }) {
   );
 }
 
+const TIER_LABEL = (t: number) => (t ? (800 * 2 ** (t - 1)).toLocaleString() : "All");
+
 export function ItemTable({ data, ctx, showShift = false }: { data: View; ctx: Ctx; showShift?: boolean }) {
   const items = useMemo(() => new Map(ctx.items.map((i) => [i.id, i])), [ctx.items]);
   const [sort, setSort] = useState<SortKey>("b");
@@ -258,116 +259,117 @@ export function ItemTable({ data, ctx, showShift = false }: { data: View; ctx: C
     const r = data.items.filter((x) => (!tier || items.get(x.i)?.tier === tier) && (!minPick || x.pick >= 1));
     return r.sort((p, q) => (desc ? q[sort] - p[sort] : p[sort] - q[sort]));
   }, [data, tier, minPick, sort, desc, items]);
+  const span = showShift ? 9 : 8;
   return (
-    <div className="card overflow-hidden">
-      <div className="flex flex-wrap items-center gap-3 border-b border-line p-3 text-sm">
-        <div className="flex overflow-hidden rounded-md border border-line">
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Item price">
           {[0, 1, 2, 3, 4].map((t) => (
             <button key={t} onClick={() => setTier(t)} aria-pressed={tier === t}
-              className={`num px-3 py-1.5 transition-colors ${tier === t ? "bg-accent font-medium text-bg" : "text-muted hover:bg-raised hover:text-ink"}`}>
-              {t ? `${(800 * 2 ** (t - 1)).toLocaleString()}` : "All prices"}
+              className={`chip num px-3 py-1.5 font-medium transition-colors ${tier === t ? "border-edge bg-raised text-ink" : "text-muted hover:border-edge hover:text-ink"}`}>
+              {TIER_LABEL(t)}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-muted">
+        <label className="ml-auto flex items-center gap-2 text-muted">
           <input type="checkbox" checked={minPick} onChange={(e) => setMinPick(e.target.checked)} />
           Hide rarely bought
         </label>
-        <span className="ml-auto text-xs text-muted">{rows.length} items · select a row for detail</span>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead>
-            <tr className="bg-raised/60 text-left text-xs text-muted">
-              <th className="px-3 py-2 font-medium">Item</th>
-              <th className="py-2 font-medium" />
-              {COLS.map(([k, label, tip]) => (
-                <th key={k} className="px-2 py-2 text-right font-medium">
-                  <button title={tip} onClick={() => (sort === k ? setDesc(!desc) : (setSort(k), setDesc(true)))}
-                    className={`hover:text-ink ${sort === k ? "text-accent" : ""}`}>
-                    {label}{sort === k ? (desc ? " ↓" : " ↑") : ""}
-                  </button>
-                </th>
-              ))}
-              {showShift ? (
-                <th className="px-2 py-2 text-right font-medium" title="How much the chosen enemy heroes move this item's WPA away from its usual value.">vs picks</th>
-              ) : null}
-              <th className="px-3 py-2 text-right font-medium">Verdict</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={11} className="px-3 py-8 text-center text-muted">
-                  No items match. Try another price, or untick “Hide rarely bought”.
-                </td>
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px]">
+            <thead>
+              <tr className="border-b border-line bg-raised/50 text-left text-[13px] text-soft">
+                <th className="px-3 py-2.5 font-semibold">Item</th>
+                {COLS.map(([k, label, tip]) => (
+                  <th key={k} className="px-3 py-2.5 text-right font-semibold" aria-sort={sort === k ? (desc ? "descending" : "ascending") : undefined}>
+                    <button title={tip} onClick={() => (sort === k ? setDesc(!desc) : (setSort(k), setDesc(true)))}
+                      className={`inline-flex items-center gap-1 hover:text-ink ${sort === k ? "text-ink" : ""}`}>
+                      {sort === k ? <span aria-hidden="true" className="text-[0.6rem] text-pos">{desc ? "▼" : "▲"}</span> : null}
+                      {label}
+                    </button>
+                  </th>
+                ))}
+                {showShift ? (
+                  <th className="px-3 py-2.5 text-right font-semibold" title="How much the chosen enemy heroes move this item's WPA away from its usual value.">vs picks</th>
+                ) : null}
               </tr>
-            ) : null}
-            {rows.map((r) => {
-              const it = items.get(r.i);
-              return (
-                <Fragment key={r.i}>
-                  <tr onClick={() => setOpen(open === r.i ? null : r.i)}
-                    aria-expanded={open === r.i}
-                    className={`row cursor-pointer border-t border-line/70 transition-colors hover:bg-raised ${open === r.i ? "bg-raised" : ""}`}>
-                    <td className="px-3 py-1.5">
-                      <span className="flex items-center gap-2">
-                        <ItemIcon item={it} />
-                        <button className="min-w-0 truncate text-left font-medium hover:underline" aria-label={`${it?.name ?? r.i}: show detail`}>{it?.name ?? r.i}</button>
-                      </span>
-                    </td>
-                    <td className="py-1.5"><WpaBar b={r.b} lo={r.lo} hi={r.hi} /></td>
-                    <td className="px-2 py-1.5 text-right font-medium"><Wpa v={r.b} /></td>
-                    <td className="num px-2 py-1.5 text-right text-muted">{r.pick.toFixed(1)}</td>
-                    <td className="num px-2 py-1.5 text-right text-muted">{compact(r.n)}</td>
-                    <td className="num px-2 py-1.5 text-right text-muted">{r.pre.toFixed(1)}%</td>
-                    <td className="num px-2 py-1.5 text-right text-muted">{r.wr.toFixed(1)}%</td>
-                    <td className="px-2 py-1.5 text-right"><Wpa v={r.a} className="opacity-70" /></td>
-                    <td className="num px-2 py-1.5 text-right text-muted">{r.mt.toFixed(0)}</td>
-                    {showShift ? <td className="px-2 py-1.5 text-right"><Wpa v={r.shift ?? 0} className="opacity-80" /></td> : null}
-                    <td className="px-3 py-1.5 text-right"><Verdict v={r.v} /></td>
-                  </tr>
-                  {open === r.i ? (
-                    <tr>
-                      <td colSpan={showShift ? 11 : 10}><Detail row={r} ctx={ctx} /></td>
+            </thead>
+            <tbody>
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={span} className="px-3 py-10 text-center text-muted">
+                    No items match. Try another price, or untick “Hide rarely bought”.
+                  </td>
+                </tr>
+              ) : null}
+              {rows.map((r) => {
+                const it = items.get(r.i);
+                const faint = confidence(r.lo, r.hi) <= 2;
+                return (
+                  <Fragment key={r.i}>
+                    <tr onClick={() => setOpen(open === r.i ? null : r.i)} aria-expanded={open === r.i}
+                      className={`row cursor-pointer border-t border-line transition-colors first:border-t-0 hover:bg-raised ${open === r.i ? "bg-raised" : ""}`}>
+                      <td className="px-3 py-1.5">
+                        <span className={`flex items-center gap-3 ${faint ? "opacity-55" : ""}`}>
+                          <ItemIcon item={it} size={30} />
+                          <button className="min-w-0 truncate text-left font-semibold hover:underline" aria-label={`${it?.name ?? r.i}: show detail`}>{it?.name ?? r.i}</button>
+                          {faint ? <span className="text-xs font-normal text-muted" title="Few purchases: treat as a rough guide.">low sample</span> : null}
+                        </span>
+                      </td>
+                      <td className={`px-3 py-1.5 text-right ${faint ? "opacity-60" : ""}`}><WpaCell b={r.b} lo={r.lo} hi={r.hi} /></td>
+                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.pick.toFixed(1)}%</td>
+                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.n.toLocaleString()}</td>
+                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.pre.toFixed(1)}%</td>
+                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.wr.toFixed(1)}%</td>
+                      <td className="px-3 py-1.5 text-right"><Wpa v={r.a} className="opacity-75" /></td>
+                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.mt.toFixed(0)}</td>
+                      {showShift ? <td className="px-3 py-1.5 text-right"><Wpa v={r.shift ?? 0} /></td> : null}
                     </tr>
-                  ) : null}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
+                    {open === r.i ? (
+                      <tr>
+                        <td colSpan={span} className="border-t border-line p-0"><Detail row={r} ctx={ctx} /></td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
+      <p className="mt-2 text-xs text-muted">{rows.length} items. Select a row for timing, game-state and matchup detail. The bars under each WPA show confidence.</p>
     </div>
   );
 }
 
+/** Overview: one column per price, the most-bought items in each, ordered by WPA. */
 export function BuildByTier({ data, ctx }: { data: View; ctx: Ctx }) {
   const items = useMemo(() => new Map(ctx.items.map((i) => [i.id, i])), [ctx.items]);
-  const list = (rows: ItemRow[]) => (
-    <ul className="space-y-1.5">
-      {rows.map((r) => (
-        <li key={r.i} className="flex items-center gap-2 text-sm">
-          <ItemIcon item={items.get(r.i)} size={24} />
-          <span className="truncate">{items.get(r.i)?.name}</span>
-          <span className="ml-auto"><Wpa v={r.b} /></span>
-        </li>
-      ))}
-    </ul>
-  );
   return (
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[1, 2, 3, 4].map((t) => {
         const pool = data.items.filter((r) => items.get(r.i)?.tier === t);
-        const popular = [...pool].sort((p, q) => q.n - p.n).slice(0, 4);
-        const best = pool.filter((r) => r.pick >= 3).sort((p, q) => q.b - p.b).slice(0, 4);
+        const top = [...pool].sort((p, q) => q.n - p.n).slice(0, 7).sort((p, q) => q.b - p.b);
         return (
-          <section key={t} className="card p-3">
-            <h3 className="display mb-3 text-xl">{(800 * 2 ** (t - 1)).toLocaleString()} souls</h3>
-            <p className="mb-1.5 text-xs text-muted">Most built</p>
-            {list(popular)}
-            <p className="mb-1.5 mt-4 text-xs text-accent">Highest WPA</p>
-            {best.length ? list(best) : <p className="text-sm text-muted">Not enough data.</p>}
+          <section key={t} className="card overflow-hidden" aria-label={`${TIER_LABEL(t)} soul items`}>
+            <div className="flex items-center border-b border-line bg-raised/50 px-3 py-2 text-[13px] font-semibold text-soft">
+              <h3 className="num mr-auto text-ink">{TIER_LABEL(t)} souls</h3>
+              <span className="w-12 text-right">WPA</span>
+              <span className="w-10 text-right">Pick</span>
+            </div>
+            {top.length === 0 ? <p className="p-3 text-muted">Not enough data.</p> : null}
+            <ul>
+              {top.map((r) => (
+                <li key={r.i} className="flex items-center gap-2.5 border-t border-line px-3 py-1.5 first:border-t-0">
+                  <ItemIcon item={items.get(r.i)} size={26} />
+                  <span className="min-w-0 flex-1 text-[13px] font-semibold leading-tight">{items.get(r.i)?.name}</span>
+                  <span className="w-12 shrink-0 text-right"><WpaCell b={r.b} lo={r.lo} hi={r.hi} /></span>
+                  <span className="num w-10 shrink-0 text-right font-medium text-soft">{r.pick.toFixed(0)}%</span>
+                </li>
+              ))}
+            </ul>
           </section>
         );
       })}
@@ -393,23 +395,33 @@ export default function Explorer({ heroId, initial, ctx }: { heroId: number; ini
   const filtered = enemies.length > 0 && !!vs;
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Filters ctx={ctx} w={w} band={band} setW={setW} setBand={setBand} />
-        {data ? (
-          <p className="text-sm text-muted">
-            {data.matches.toLocaleString()} {heroId ? "matches" : "player-matches"}
-            {data.wr != null ? `, ${data.wr.toFixed(1)}% win rate` : ""}
-          </p>
-        ) : null}
+      <div className="space-y-2 border-b border-line pb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Filters ctx={ctx} w={w} band={band} setW={setW} setBand={setBand} />
+          {data ? (
+            <p className="num ml-auto text-muted">
+              {data.matches.toLocaleString()} {heroId ? "matches" : "player-matches"}
+              {data.wr != null ? `, ${data.wr.toFixed(1)}% win rate` : ""}
+            </p>
+          ) : null}
+        </div>
+        {heroId ? <OpponentPicker ctx={ctx} heroId={heroId} enemies={enemies} setEnemies={setEnemies} /> : null}
       </div>
-      {heroId ? <OpponentPicker ctx={ctx} heroId={heroId} enemies={enemies} setEnemies={setEnemies} /> : null}
-      <div className={`space-y-6 transition-opacity ${loading || vsLoading ? "opacity-60" : ""}`} aria-busy={loading || vsLoading}>
+      <div className={`space-y-8 transition-opacity ${loading || vsLoading ? "opacity-60" : ""}`} aria-busy={loading || vsLoading}>
         {!view ? (
           <p className="card p-6 text-muted">Not enough matches for this filter. Try a wider rank or period.</p>
         ) : (
           <>
-            {heroId ? <BuildByTier data={view} ctx={ctx} /> : null}
-            <ItemTable data={view} ctx={ctx} showShift={filtered} />
+            {heroId ? (
+              <section>
+                <h2 className="display mb-3 text-xl text-soft">Overview</h2>
+                <BuildByTier data={view} ctx={ctx} />
+              </section>
+            ) : null}
+            <section>
+              {heroId ? <h2 className="display mb-3 text-xl text-soft">All items</h2> : null}
+              <ItemTable data={view} ctx={ctx} showShift={filtered} />
+            </section>
           </>
         )}
       </div>

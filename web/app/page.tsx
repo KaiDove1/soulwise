@@ -9,21 +9,20 @@ export default function Home() {
   const w = meta.windows.find((x) => x.days === DEFAULT_WINDOW) ?? meta.windows[0];
   return (
     <div className="space-y-10">
-      <section className="max-w-3xl space-y-4">
-        <h1 className="display text-5xl uppercase md:text-6xl">Find the items that actually win.</h1>
-        <p className="text-lg leading-relaxed text-ink/85">
-          Item win rates mostly tell you who was already winning. Win Probability Added (WPA) asks a better question:
-          on your hero, in your situation, how much more often do you win with this item than with something else at
-          the same price?
+      <section className="mx-auto max-w-2xl space-y-5 pb-2 pt-6 text-center lg:pt-12">
+        <h1 className="display text-5xl md:text-6xl">Find what actually wins.</h1>
+        <p className="text-lg leading-relaxed text-soft">
+          Win rates mostly show who was already ahead.{" "}
+          <Link href="/method" className="font-semibold text-pos hover:underline">Win Probability Added</Link> shows how
+          much an item changes your chance of winning, on your hero, at the same price.
         </p>
-        <p className="text-sm text-muted">
-          Based on {compact(w.matches)} matches and {compact(w.purchases)} purchases from {w.from} to {w.to}.{" "}
-          <Link href="/method" className="underline hover:text-ink">How it works and how we check it</Link>.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-1 text-sm">
-          <Link href="/advisor" className="rounded-md bg-accent px-4 py-2.5 font-semibold text-bg transition-[filter] hover:brightness-110 active:brightness-95">What should I buy now?</Link>
-          <Link href="/review" className="rounded-md border border-line px-4 py-2.5 transition-colors hover:border-muted hover:bg-raised">Review my match</Link>
+        <div className="flex flex-wrap justify-center gap-2 pt-1">
+          <Link href="/advisor" className="rounded-xl bg-accent px-5 py-2.5 font-bold text-bg transition-[filter] hover:brightness-110 active:brightness-95">What should I buy now?</Link>
+          <Link href="/review" className="chip px-5 py-2.5 font-semibold transition-colors hover:border-edge">Review my match</Link>
         </div>
+        <p className="num text-xs text-muted">
+          {compact(w.matches)} matches and {compact(w.purchases)} purchases, {w.from} to {w.to}
+        </p>
       </section>
       <section>
         <h2 className="display mb-1 text-3xl">Heroes</h2>

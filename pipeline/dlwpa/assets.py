@@ -23,13 +23,14 @@ def _load(name):
 
 
 def heroes():
-    """Playable heroes: [{id, name, img}] sorted by id."""
+    """Playable heroes: [{id, name, img, card}] sorted by id."""
     out = []
     for h in _load("heroes"):
         if h.get("player_selectable") and not h.get("disabled"):
             im = h.get("images") or {}
             out.append({"id": h["id"], "name": h["name"],
-                        "img": im.get("icon_image_small_webp") or im.get("icon_image_small") or ""})
+                        "img": im.get("icon_image_small_webp") or im.get("icon_image_small") or "",
+                        "card": im.get("icon_hero_card_webp") or im.get("icon_hero_card") or ""})
     return sorted(out, key=lambda h: h["id"])
 
 

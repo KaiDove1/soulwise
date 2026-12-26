@@ -10,3 +10,6 @@ web/public/data/
 
 .vercel
 .env*
+
+# private planning notes
+FRAMEWORK.md

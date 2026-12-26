@@ -42,45 +42,45 @@ export default function HeroGrid({ cards, heroes, items }: { cards: HeroCard[]; 
           No hero matches “{text}”. <button className="text-accent hover:underline" onClick={() => setText("")}>Show all heroes</button>
         </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((c) => {
             const h = heroOf.get(c.id)!;
             const same = c.pop && c.best && c.pop[0] === c.best[0];
             const wr = c.wr ?? 50;
             return (
               <Link key={c.id} href={`/hero/${c.id}-${slug(h.name)}`}
-                className="card group block p-3 transition-colors hover:border-accent/70 hover:bg-raised/40">
-                <div className="mb-3 flex items-center gap-3">
-                  {h.img ? <img src={h.img} alt="" width={44} height={44} className="rounded-md bg-raised" loading="lazy" /> : null}
-                  <div className="min-w-0 flex-1">
-                    <div className="display truncate text-xl group-hover:text-accent">{h.name}</div>
-                    <div className="num text-xs text-muted">
-                      <span className={wr >= 51 ? "text-pos" : wr <= 49 ? "text-neg" : ""}>{wr.toFixed(1)}%</span> win rate · {compact(c.matches)} matches
-                    </div>
-                  </div>
+                className="card group flex overflow-hidden transition-colors hover:border-edge">
+                <div className="relative w-[88px] shrink-0 self-stretch overflow-hidden bg-raised">
+                  {h.card || h.img ? (
+                    <img src={h.card || h.img} alt="" loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105" />
+                  ) : null}
+                  <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[var(--color-surface)]" />
                 </div>
-                <dl className="space-y-1.5 text-sm">
+                <div className="min-w-0 flex-1 p-3">
+                  <div className="truncate text-base font-bold leading-tight">{h.name}</div>
+                  <div className="num mb-2 text-xs text-muted">{wr.toFixed(1)}% win rate, {compact(c.matches)} matches</div>
                   {c.pop ? (
-                    <div className="flex items-center gap-2">
-                      <dt className="w-[4.5rem] shrink-0 text-xs text-muted">Most built</dt>
-                      <dd className="flex min-w-0 flex-1 items-center gap-2">
-                        <ItemIcon item={itemOf.get(c.pop[0])} size={22} />
-                        <span className="min-w-0 truncate">{itemOf.get(c.pop[0])?.name}</span>
-                        <span className="ml-auto"><Wpa v={c.pop[1]} /></span>
-                      </dd>
+                    <div className="flex items-center gap-2 px-2 py-1">
+                      <ItemIcon item={itemOf.get(c.pop[0])} size={26} />
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block text-[11px] text-muted">Most built</span>
+                        <span className="block truncate font-semibold">{itemOf.get(c.pop[0])?.name}</span>
+                      </span>
+                      <Wpa v={c.pop[1]} className="text-xs" />
                     </div>
                   ) : null}
                   {c.best ? (
-                    <div className="flex items-center gap-2">
-                      <dt className="w-[4.5rem] shrink-0 text-xs text-accent">Best WPA</dt>
-                      <dd className="flex min-w-0 flex-1 items-center gap-2">
-                        <ItemIcon item={itemOf.get(c.best[0])} size={22} />
-                        <span className="min-w-0 truncate">{same ? "Same item" : itemOf.get(c.best[0])?.name}</span>
-                        <span className="ml-auto"><Wpa v={c.best[1]} /></span>
-                      </dd>
+                    <div className="mt-1 flex items-center gap-2 rounded-lg border border-pos/30 bg-pos/[0.07] px-2 py-1">
+                      <ItemIcon item={itemOf.get(c.best[0])} size={26} />
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block text-[11px] text-soft">Highest WPA</span>
+                        <span className="block truncate font-semibold">{same ? "Same item" : itemOf.get(c.best[0])?.name}</span>
+                      </span>
+                      <Wpa v={c.best[1]} className="text-base font-bold" />
                     </div>
                   ) : null}
-                </dl>
+                </div>
               </Link>
             );
           })}

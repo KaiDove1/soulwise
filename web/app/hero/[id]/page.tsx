@@ -27,10 +27,10 @@ export default async function HeroPage({ params }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        {h.img ? <img src={h.img} alt="" width={52} height={52} className="rounded-md" /> : null}
+        {h.img ? <img src={h.img} alt="" width={52} height={52} className="rounded-xl" /> : null}
         <div>
           <h1 className="display text-4xl">{h.name} items</h1>
-          <p className="text-sm text-muted">Most built versus highest win probability added, at each price.</p>
+          <p className="text-soft">Items ranked by win probability added, from real matches.</p>
         </div>
       </div>
       <Explorer heroId={h.id} initial={initial} ctx={getCtx()} />

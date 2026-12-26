@@ -8,7 +8,7 @@ export function ItemIcon({ item, size = 28 }: { item?: Item; size?: number }) {
   if (!item) return null;
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded"
+      className="inline-flex shrink-0 items-center justify-center rounded-md"
       style={{ width: size, height: size, background: SLOT[item.slot] ?? "#555" }}
       title={`${item.name} (${item.cost.toLocaleString()} souls)`}
     >
@@ -47,6 +47,28 @@ export function Verdict({ v }: { v: number }) {
     <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs ${d.cls}`}>
       <span aria-hidden="true" className="text-[0.6rem]">{mark}</span>
       {d.label}
+    </span>
+  );
+}
+
+/** How sure the estimate is, from the width of its 95% range: 5 bars = within about a third of a point. */
+export const confidence = (lo: number, hi: number) => {
+  const half = (hi - lo) / 2;
+  return half <= 0.3 ? 5 : half <= 0.6 ? 4 : half <= 1 ? 3 : half <= 1.6 ? 2 : 1;
+};
+
+/** The headline number with a five-step confidence meter under it. */
+export function WpaCell({ b, lo, hi, big = false }: { b: number; lo: number; hi: number; big?: boolean }) {
+  const c = confidence(lo, hi);
+  const color = b > 0 ? "var(--color-pos)" : b < 0 ? "var(--color-neg)" : "var(--color-muted)";
+  return (
+    <span className="inline-flex flex-col items-end gap-1" title={`Likely between ${fmt(lo)} and ${fmt(hi)}. Confidence ${c} of 5.`}>
+      <span className={`num font-semibold leading-none ${big ? "text-base" : ""}`} style={{ color }}>{fmt(b)}</span>
+      <span className="flex gap-[2px]" role="img" aria-label={`Confidence ${c} of 5`}>
+        {[1, 2, 3, 4, 5].map((k) => (
+          <span key={k} className="h-[3px] w-[7px] rounded-full" style={{ background: k <= c ? color : "var(--color-edge)" }} />
+        ))}
+      </span>
     </span>
   );
 }
