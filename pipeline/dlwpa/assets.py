@@ -23,14 +23,23 @@ def _load(name):
 
 
 def heroes():
-    """Playable heroes: [{id, name, img, card}] sorted by id."""
+    """Playable heroes sorted by id: id, name, portrait, card and background art, plus the game's own
+    short description fields for the hero page."""
     out = []
     for h in _load("heroes"):
         if h.get("player_selectable") and not h.get("disabled"):
             im = h.get("images") or {}
+            d = h.get("description") or {}
+            st = h.get("starting_stats") or {}
+            val = lambda k: (st.get(k) or {}).get("value")
             out.append({"id": h["id"], "name": h["name"],
                         "img": im.get("icon_image_small_webp") or im.get("icon_image_small") or "",
-                        "card": im.get("icon_hero_card_webp") or im.get("icon_hero_card") or ""})
+                        "card": im.get("icon_hero_card_webp") or im.get("icon_hero_card") or "",
+                        "bg": im.get("background_image_webp") or im.get("background_image") or "",
+                        "role": (d.get("role") or "").strip(), "playstyle": (d.get("playstyle") or "").strip(),
+                        "type": h.get("hero_type") or "", "tags": h.get("tags") or [], "gun": h.get("gun_tag") or "",
+                        "complexity": h.get("complexity"), "color": (h.get("colors") or {}).get("style_hex") or "",
+                        "health": val("max_health"), "speed": val("max_move_speed")})
     return sorted(out, key=lambda h: h["id"])
 
 

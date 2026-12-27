@@ -34,7 +34,11 @@ export interface HeroCard {
   best: [item: number, b: number] | null;
 }
 
-export interface Hero { id: number; name: string; img: string; card?: string }
+export interface Hero {
+  id: number; name: string; img: string; card?: string; bg?: string;
+  role?: string; playstyle?: string; type?: string; tags?: string[]; gun?: string;
+  complexity?: number | null; color?: string; health?: number | null; speed?: number | null;
+}
 export interface Item { id: number; name: string; tier: number; cost: number; slot: string; img: string; active: boolean }
 export interface WindowMeta { days: number; from: string; to: string; n_days: number; matches: number; purchases: number }
 

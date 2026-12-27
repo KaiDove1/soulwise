@@ -398,10 +398,10 @@ export default function Explorer({ heroId, initial, ctx }: { heroId: number; ini
       <div className="space-y-2 border-b border-line pb-5">
         <div className="flex flex-wrap items-center gap-2">
           <Filters ctx={ctx} w={w} band={band} setW={setW} setBand={setBand} />
-          {data ? (
+          {data && (!heroId || w !== DEFAULT_WINDOW || band !== DEFAULT_BAND) ? (
             <p className="num ml-auto text-muted">
               {data.matches.toLocaleString()} {heroId ? "matches" : "player-matches"}
-              {data.wr != null ? `, ${data.wr.toFixed(1)}% win rate` : ""}
+              {data.wr != null ? `, ${data.wr.toFixed(1)}% win rate` : ""} in this filter
             </p>
           ) : null}
         </div>
