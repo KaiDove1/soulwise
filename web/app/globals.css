@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
-/* Neutral charcoal surfaces, white ink, one brass accent for actions and the best pick.
+/* Charcoal surfaces and off-white ink, both leaning slightly warm toward the brass accent,
+   which is kept for actions and selection.
    Mint and rose mark better and worse; three item-category colours stay on the icons only. */
 @theme inline {
-  --color-bg: #0f0f10;
-  --color-surface: #17181a;
-  --color-raised: #1f2024;
-  --color-line: #2a2b2f;
-  --color-edge: #3a3b41;
-  --color-ink: #ffffff;
-  --color-soft: #c6c6c8;
-  --color-muted: #8b8b8f;
+  --color-bg: #100f0e;
+  --color-surface: #191817;
+  --color-raised: #22201e;
+  --color-line: #2d2b28;
+  --color-edge: #403d39;
+  --color-ink: #f6f3ee;
+  --color-soft: #c9c5be;
+  --color-muted: #928d85;
   --color-accent: #f2b84b;
   --color-pos: #45e0a8;
   --color-neg: #ff6689;
@@ -24,7 +25,10 @@ html { color-scheme: dark; scrollbar-color: var(--color-line) var(--color-bg); }
 body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans), system-ui, sans-serif; font-size: 14px; }
 ::selection { background: color-mix(in oklab, var(--color-accent) 45%, transparent); color: var(--color-ink); }
 h1, h2, h3 { text-wrap: balance; }
-.display { font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
+.display { font-weight: 600; letter-spacing: -0.025em; line-height: 1.08; }
+/* tight tracking only suits large type */
+.display.text-xl, .display.text-2xl, .display.text-3xl { letter-spacing: -0.01em; }
+* { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 /* numbers line up in columns without switching to a monospace face */
 .num { font-variant-numeric: tabular-nums; }
 a { text-underline-offset: 3px; }

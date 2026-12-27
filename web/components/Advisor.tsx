@@ -39,7 +39,7 @@ export default function Advisor({ ctx }: { ctx: Ctx }) {
           <div className="grid grid-cols-4 overflow-hidden rounded-md border border-line">
             {[1, 2, 3, 4].map((t) => (
               <button key={t} type="button" aria-pressed={tier === t} onClick={() => setTier(t)}
-                className={`py-1.5 ${tier === t ? "bg-accent text-bg" : "text-muted hover:text-ink"}`}>
+                className={`py-2 ${tier === t ? "bg-accent text-bg" : "text-muted hover:text-ink"}`}>
                 {(800 * 2 ** (t - 1)).toLocaleString()}
               </button>
             ))}
@@ -61,10 +61,10 @@ export default function Advisor({ ctx }: { ctx: Ctx }) {
         </label>
         <div className="space-y-1">
           <span className="text-muted">Enemy heroes ({enemies.length}/6)</span>
-          <div className="flex max-h-56 flex-wrap gap-1.5 overflow-y-auto">
+          <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
             {heroes.filter((h) => h.id !== hero).map((h) => (
               <button key={h.id} type="button" aria-pressed={enemies.includes(h.id)} onClick={() => toggle(h.id)}
-                className={`rounded border px-2 py-0.5 text-xs ${enemies.includes(h.id) ? "border-accent bg-accent/15 text-ink" : "border-line text-muted hover:text-ink"}`}>
+                className={`rounded border px-2 py-1 text-xs ${enemies.includes(h.id) ? "border-accent bg-accent/15 text-ink" : "border-line text-muted hover:text-ink"}`}>
                 {h.name}
               </button>
             ))}
@@ -79,14 +79,14 @@ export default function Advisor({ ctx }: { ctx: Ctx }) {
         ) : (
           <ol>
             {ranked.map((s, k) => (
-              <li key={s.row.i} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line/70 px-4 py-2.5 last:border-0">
+              <li key={s.row.i} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line/70 px-4 py-2 last:border-0">
                 <span className="num w-5 text-right text-sm text-muted">{k + 1}</span>
                 <ItemIcon item={items.get(s.row.i)} size={32} />
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{items.get(s.row.i)?.name}</div>
                   <div className="text-xs text-muted">
                     Base {fmt(s.row.b)}
-                    {s.parts.map((p) => <span key={p.label}> · {fmt(p.delta)} {p.label}</span>)}
+                    {s.parts.map((p) => <span key={p.label}>, {fmt(p.delta)} {p.label}</span>)}
                   </div>
                 </div>
                 <WpaBar b={s.row.b} lo={s.row.lo} hi={s.row.hi} />

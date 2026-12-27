@@ -25,10 +25,10 @@ export default function Nav() {
   return (
     <nav aria-label="Main" className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0 lg:overflow-visible">
       {GROUPS.map((g, k) => (
-        <div key={k} className={`flex gap-1 lg:flex-col lg:gap-0.5 ${k ? "lg:mt-3 lg:border-t lg:border-line lg:pt-3" : ""}`}>
+        <div key={k} className={`flex gap-1 lg:flex-col lg:gap-1 ${k ? "lg:mt-3 lg:border-t lg:border-line lg:pt-3" : ""}`}>
           {g.map(([href, label, icon]) => (
             <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-              className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg border px-3 py-2 font-medium transition-colors ${
+              className={`flex items-center gap-3 whitespace-nowrap rounded-lg border px-3 py-2 font-medium transition-colors ${
                 active(href) ? "border-line bg-raised text-ink" : "border-transparent text-muted hover:bg-raised/60 hover:text-ink"
               }`}>
               {icon}

@@ -84,20 +84,20 @@ export default function Review({ ctx }: { ctx: Ctx }) {
       <form onSubmit={load} className="flex flex-wrap items-center gap-3">
         <label className="sr-only" htmlFor="mid">Match ID</label>
         <input id="mid" inputMode="numeric" placeholder="Match ID, e.g. 159246996" value={id} onChange={(e) => setId(e.target.value)} className="w-64" />
-        <button className="rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-bg hover:brightness-110">Load match</button>
+        <button className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-bg hover:brightness-110">Load match</button>
         {status ? <span role="status" className="text-sm text-muted">{status}</span> : null}
       </form>
       {match ? (
         <div className="grid gap-3 md:grid-cols-2">
           {[0, 1].map((team) => (
             <div key={team} className="card p-3">
-              <h2 className="mb-2 text-sm font-semibold">
+              <h2 className="mb-2 text-sm font-medium">
                 Team {team + 1} <span className={match.winning_team === team ? "text-pos" : "text-neg"}>{match.winning_team === team ? "won" : "lost"}</span>
               </h2>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {match.players.filter((p) => p.team === team).map((p) => (
                   <button key={p.player_slot} onClick={() => pick(p)} aria-pressed={slot === p.player_slot}
-                    className={`rounded border px-2.5 py-1 text-sm ${slot === p.player_slot ? "border-accent bg-accent/15" : "border-line text-muted hover:text-ink"}`}>
+                    className={`rounded border px-3 py-1 text-sm ${slot === p.player_slot ? "border-accent bg-accent/15" : "border-line text-muted hover:text-ink"}`}>
                     {heroName(p.hero_id)}
                   </button>
                 ))}
@@ -144,18 +144,18 @@ export default function Review({ ctx }: { ctx: Ctx }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={`${r.buy.item_id}-${r.buy.game_time_s}`} className="border-t border-line/70">
-                    <td className="num px-3 py-1.5 text-muted">{clock(r.buy.game_time_s)}</td>
-                    <td className="px-3 py-1.5"><span className="flex items-center gap-2"><ItemIcon item={r.item} size={24} />{r.item.name}</span></td>
-                    <td className="px-3 py-1.5 text-muted">{ctx.wpLabels[r.sit.wb]}</td>
-                    <td className="px-3 py-1.5 text-right"><Wpa v={r.mine.score} /></td>
-                    <td className="px-3 py-1.5">
+                    <td className="num px-3 py-2 text-muted">{clock(r.buy.game_time_s)}</td>
+                    <td className="px-3 py-2"><span className="flex items-center gap-2"><ItemIcon item={r.item} size={24} />{r.item.name}</span></td>
+                    <td className="px-3 py-2 text-muted">{ctx.wpLabels[r.sit.wb]}</td>
+                    <td className="px-3 py-2 text-right"><Wpa v={r.mine.score} /></td>
+                    <td className="px-3 py-2">
                       {r.best && r.best.row.i !== r.buy.item_id ? (
                         <span className="flex items-center gap-2"><ItemIcon item={items.get(r.best.row.i)} size={24} />{items.get(r.best.row.i)?.name}</span>
                       ) : (
                         <span className="text-pos">You bought it</span>
                       )}
                     </td>
-                    <td className="num px-3 py-1.5 text-right text-muted">{r.gap > 0.05 ? fmt(-r.gap) : "—"}</td>
+                    <td className="num px-3 py-2 text-right text-muted">{r.gap > 0.05 ? fmt(-r.gap) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

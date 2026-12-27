@@ -3,7 +3,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import type { Hero, HeroFile, Item, ItemRow, VsFile, WindowMeta } from "@/lib/types";
 import { compact, DEFAULT_BAND, DEFAULT_WINDOW, fmt } from "@/lib/site";
 import { useQuery } from "@/lib/url";
-import { confidence, ItemIcon, Wpa, WpaBar, WpaCell } from "./bits";
+import { confidence, Icon, ItemIcon, Wpa, WpaBar, WpaCell } from "./bits";
 
 /** A row after the opponent filter: `shift` is what the chosen enemies add to the usual WPA. */
 export type Row = ItemRow & { shift?: number };
@@ -117,19 +117,17 @@ export function OpponentPicker({ ctx, heroId, enemies, setEnemies }: { ctx: Ctx;
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="opponent-grid"
           className={`chip px-3 py-2 font-medium transition-colors ${open ? "border-accent" : "hover:border-edge"}`}>
           {enemies.length ? "Add or change" : "Any opponent"}
-          <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`}>
-            <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <Icon name="down" size={12} className={open ? "rotate-180" : ""} />
         </button>
         {enemies.map((id) => {
           const h = heroOf(id);
           return h ? (
             <button key={id} onClick={() => toggle(id)} aria-label={`Remove ${h.name}`}
-              className="chip border-accent/60 bg-accent/10 py-1 pl-1 pr-2.5 font-medium transition-colors hover:bg-accent/20">
+              className="chip border-accent/60 bg-accent/10 py-1 pl-1 pr-3 font-medium transition-colors hover:bg-accent/20">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {h.img ? <img src={h.img} alt="" width={26} height={26} className="rounded" /> : null}
               {h.name}
-              <span aria-hidden="true" className="text-muted">×</span>
+              <Icon name="close" size={12} className="text-muted" />
             </button>
           ) : null;
         })}
@@ -143,7 +141,7 @@ export function OpponentPicker({ ctx, heroId, enemies, setEnemies }: { ctx: Ctx;
             Pick up to {MAX_ENEMIES} enemy heroes. Items are re-ranked for games against them.
             {full ? " That is the maximum: remove one to add another." : ""}
           </p>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
             {list.map((h) => {
               const on = enemies.includes(h.id);
               return (
@@ -263,10 +261,10 @@ export function ItemTable({ data, ctx, showShift = false }: { data: View; ctx: C
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Item price">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Item price">
           {[0, 1, 2, 3, 4].map((t) => (
             <button key={t} onClick={() => setTier(t)} aria-pressed={tier === t}
-              className={`chip num px-3 py-1.5 font-medium transition-colors ${tier === t ? "border-edge bg-raised text-ink" : "text-muted hover:border-edge hover:text-ink"}`}>
+              className={`chip num px-3 py-2 font-medium transition-colors ${tier === t ? "border-edge bg-raised text-ink" : "text-muted hover:border-edge hover:text-ink"}`}>
               {TIER_LABEL(t)}
             </button>
           ))}
@@ -280,19 +278,19 @@ export function ItemTable({ data, ctx, showShift = false }: { data: View; ctx: C
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px]">
             <thead>
-              <tr className="border-b border-line bg-raised/50 text-left text-[13px] text-soft">
-                <th className="px-3 py-2.5 font-semibold">Item</th>
+              <tr className="border-b border-line bg-raised/50 text-left text-xs text-soft">
+                <th className="px-3 py-2 font-medium">Item</th>
                 {COLS.map(([k, label, tip]) => (
-                  <th key={k} className="px-3 py-2.5 text-right font-semibold" aria-sort={sort === k ? (desc ? "descending" : "ascending") : undefined}>
+                  <th key={k} className="px-3 py-2 text-right font-medium" aria-sort={sort === k ? (desc ? "descending" : "ascending") : undefined}>
                     <button title={tip} onClick={() => (sort === k ? setDesc(!desc) : (setSort(k), setDesc(true)))}
                       className={`inline-flex items-center gap-1 hover:text-ink ${sort === k ? "text-ink" : ""}`}>
-                      {sort === k ? <span aria-hidden="true" className="text-[0.6rem] text-pos">{desc ? "▼" : "▲"}</span> : null}
+                      {sort === k ? <Icon name={desc ? "down" : "up"} size={12} className="text-pos" /> : null}
                       {label}
                     </button>
                   </th>
                 ))}
                 {showShift ? (
-                  <th className="px-3 py-2.5 text-right font-semibold" title="How much the chosen enemy heroes move this item's WPA away from its usual value.">vs picks</th>
+                  <th className="px-3 py-2 text-right font-medium" title="How much the chosen enemy heroes move this item's WPA away from its usual value.">vs picks</th>
                 ) : null}
               </tr>
             </thead>
@@ -311,21 +309,21 @@ export function ItemTable({ data, ctx, showShift = false }: { data: View; ctx: C
                   <Fragment key={r.i}>
                     <tr onClick={() => setOpen(open === r.i ? null : r.i)} aria-expanded={open === r.i}
                       className={`row cursor-pointer border-t border-line transition-colors first:border-t-0 hover:bg-raised ${open === r.i ? "bg-raised" : ""}`}>
-                      <td className="px-3 py-1.5">
+                      <td className="px-3 py-2">
                         <span className={`flex items-center gap-3 ${faint ? "opacity-55" : ""}`}>
                           <ItemIcon item={it} size={30} />
-                          <button className="min-w-0 truncate text-left font-semibold hover:underline" aria-label={`${it?.name ?? r.i}: show detail`}>{it?.name ?? r.i}</button>
+                          <button className="min-w-0 truncate text-left font-medium hover:underline" aria-label={`${it?.name ?? r.i}: show detail`}>{it?.name ?? r.i}</button>
                           {faint ? <span className="text-xs font-normal text-muted" title="Few purchases: treat as a rough guide.">low sample</span> : null}
                         </span>
                       </td>
-                      <td className={`px-3 py-1.5 text-right ${faint ? "opacity-60" : ""}`}><WpaCell b={r.b} lo={r.lo} hi={r.hi} /></td>
-                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.pick.toFixed(1)}%</td>
-                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.n.toLocaleString()}</td>
-                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.pre.toFixed(1)}%</td>
-                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.wr.toFixed(1)}%</td>
-                      <td className="px-3 py-1.5 text-right"><Wpa v={r.a} className="opacity-75" /></td>
-                      <td className="num px-3 py-1.5 text-right font-medium text-soft">{r.mt.toFixed(0)}</td>
-                      {showShift ? <td className="px-3 py-1.5 text-right"><Wpa v={r.shift ?? 0} /></td> : null}
+                      <td className={`px-3 py-2 text-right ${faint ? "opacity-60" : ""}`}><WpaCell b={r.b} lo={r.lo} hi={r.hi} /></td>
+                      <td className="num px-3 py-2 text-right font-medium text-soft">{r.pick.toFixed(1)}%</td>
+                      <td className="num px-3 py-2 text-right font-medium text-soft">{r.n.toLocaleString()}</td>
+                      <td className="num px-3 py-2 text-right font-medium text-soft">{r.pre.toFixed(1)}%</td>
+                      <td className="num px-3 py-2 text-right font-medium text-soft">{r.wr.toFixed(1)}%</td>
+                      <td className="px-3 py-2 text-right"><Wpa v={r.a} className="opacity-75" /></td>
+                      <td className="num px-3 py-2 text-right font-medium text-soft">{r.mt.toFixed(0)}</td>
+                      {showShift ? <td className="px-3 py-2 text-right"><Wpa v={r.shift ?? 0} /></td> : null}
                     </tr>
                     {open === r.i ? (
                       <tr>
@@ -354,19 +352,19 @@ export function BuildByTier({ data, ctx }: { data: View; ctx: Ctx }) {
         const top = [...pool].sort((p, q) => q.n - p.n).slice(0, 7).sort((p, q) => q.b - p.b);
         return (
           <section key={t} className="card overflow-hidden" aria-label={`${TIER_LABEL(t)} soul items`}>
-            <div className="flex items-center border-b border-line bg-raised/50 px-3 py-2 text-[13px] font-semibold text-soft">
+            <div className="flex items-center border-b border-line bg-raised/50 px-3 py-2 text-xs font-medium text-soft">
               <h3 className="num mr-auto text-ink">{TIER_LABEL(t)} souls</h3>
               <span className="w-12 text-right">WPA</span>
-              <span className="w-10 text-right">Pick</span>
+              <span className="w-12 text-right">Pick</span>
             </div>
             {top.length === 0 ? <p className="p-3 text-muted">Not enough data.</p> : null}
             <ul>
               {top.map((r) => (
-                <li key={r.i} className="flex items-center gap-2.5 border-t border-line px-3 py-1.5 first:border-t-0">
+                <li key={r.i} className="flex items-center gap-3 border-t border-line px-3 py-2 first:border-t-0">
                   <ItemIcon item={items.get(r.i)} size={26} />
-                  <span className="min-w-0 flex-1 text-[13px] font-semibold leading-tight">{items.get(r.i)?.name}</span>
+                  <span className="min-w-0 flex-1 text-xs font-medium leading-tight">{items.get(r.i)?.name}</span>
                   <span className="w-12 shrink-0 text-right"><WpaCell b={r.b} lo={r.lo} hi={r.hi} /></span>
-                  <span className="num w-10 shrink-0 text-right font-medium text-soft">{r.pick.toFixed(0)}%</span>
+                  <span className="num w-12 shrink-0 text-right text-soft">{r.pick.toFixed(1)}%</span>
                 </li>
               ))}
             </ul>

@@ -27,7 +27,7 @@ export default function HeroGrid({ cards, heroes, items }: { cards: HeroCard[]; 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a hero…" aria-label="Find a hero"
+        <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search heroes" aria-label="Search heroes"
           className="w-full sm:w-64" autoComplete="off" spellCheck={false} />
         <label className="flex items-center gap-2 text-sm text-muted">
           Sort
@@ -50,22 +50,22 @@ export default function HeroGrid({ cards, heroes, items }: { cards: HeroCard[]; 
             return (
               <Link key={c.id} href={`/hero/${c.id}-${slug(h.name)}`}
                 className="card group flex overflow-hidden transition-colors hover:border-edge">
-                <div className="relative w-[88px] shrink-0 self-stretch overflow-hidden bg-raised">
+                <div className="relative w-24 shrink-0 self-stretch overflow-hidden bg-raised">
                   {h.card || h.img ? (
                     <img src={h.card || h.img} alt="" loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105" />
+                      className="absolute inset-0 h-full w-full object-cover object-top" />
                   ) : null}
                   <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[var(--color-surface)]" />
                 </div>
                 <div className="min-w-0 flex-1 p-3">
-                  <div className="truncate text-base font-bold leading-tight">{h.name}</div>
+                  <div className="truncate text-base font-semibold leading-tight">{h.name}</div>
                   <div className="num mb-2 text-xs text-muted">{wr.toFixed(1)}% win rate, {compact(c.matches)} matches</div>
                   {c.pop ? (
                     <div className="flex items-center gap-2 px-2 py-1">
                       <ItemIcon item={itemOf.get(c.pop[0])} size={26} />
                       <span className="min-w-0 flex-1 leading-tight">
-                        <span className="block text-[11px] text-muted">Most built</span>
-                        <span className="block truncate font-semibold">{itemOf.get(c.pop[0])?.name}</span>
+                        <span className="block text-xs text-muted">Most built</span>
+                        <span className="block truncate font-medium">{itemOf.get(c.pop[0])?.name}</span>
                       </span>
                       <Wpa v={c.pop[1]} className="text-xs" />
                     </div>
@@ -74,10 +74,10 @@ export default function HeroGrid({ cards, heroes, items }: { cards: HeroCard[]; 
                     <div className="mt-1 flex items-center gap-2 rounded-lg border border-pos/30 bg-pos/[0.07] px-2 py-1">
                       <ItemIcon item={itemOf.get(c.best[0])} size={26} />
                       <span className="min-w-0 flex-1 leading-tight">
-                        <span className="block text-[11px] text-soft">Highest WPA</span>
-                        <span className="block truncate font-semibold">{same ? "Same item" : itemOf.get(c.best[0])?.name}</span>
+                        <span className="block text-xs text-soft">Highest WPA</span>
+                        <span className="block truncate font-medium">{same ? "Same item" : itemOf.get(c.best[0])?.name}</span>
                       </span>
-                      <Wpa v={c.best[1]} className="text-base font-bold" />
+                      <Wpa v={c.best[1]} className="text-base font-semibold" />
                     </div>
                   ) : null}
                 </div>

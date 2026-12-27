@@ -42,10 +42,9 @@ export function Wpa({ v, className = "" }: { v: number; className?: string }) {
 
 export function Verdict({ v }: { v: number }) {
   const d = VERDICTS[v] ?? VERDICTS[0];
-  const mark = v > 0 ? "▲" : v < 0 ? "▼" : "•";
   return (
     <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs ${d.cls}`}>
-      <span aria-hidden="true" className="text-[0.6rem]">{mark}</span>
+      {v ? <Icon name={v > 0 ? "up" : "down"} size={12} /> : null}
       {d.label}
     </span>
   );
@@ -63,12 +62,24 @@ export function WpaCell({ b, lo, hi, big = false }: { b: number; lo: number; hi:
   const color = b > 0 ? "var(--color-pos)" : b < 0 ? "var(--color-neg)" : "var(--color-muted)";
   return (
     <span className="inline-flex flex-col items-end gap-1" title={`Likely between ${fmt(lo)} and ${fmt(hi)}. Confidence ${c} of 5.`}>
-      <span className={`num font-semibold leading-none ${big ? "text-base" : ""}`} style={{ color }}>{fmt(b)}</span>
-      <span className="flex gap-[2px]" role="img" aria-label={`Confidence ${c} of 5`}>
+      <span className={`num font-medium leading-none ${big ? "text-base" : ""}`} style={{ color }}>{fmt(b)}</span>
+      <span className="flex gap-px" role="img" aria-label={`Confidence ${c} of 5`}>
         {[1, 2, 3, 4, 5].map((k) => (
-          <span key={k} className="h-[3px] w-[7px] rounded-full" style={{ background: k <= c ? color : "var(--color-edge)" }} />
+          <span key={k} className="h-1 w-2 rounded-full" style={{ background: k <= c ? color : "var(--color-edge)" }} />
         ))}
       </span>
     </span>
+  );
+}
+
+const PATHS = {
+  down: "M4 6l4 4 4-4", up: "M4 10l4-4 4 4", left: "M10 4 6 8l4 4", right: "M6 4l4 4-4 4", close: "M4 4l8 8M12 4l-8 8",
+} as const;
+/** The site's one icon style: 16px, 1.5 stroke, inherits the text colour. */
+export function Icon({ name, size = 16, className = "" }: { name: keyof typeof PATHS; size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <path d={PATHS[name]} />
+    </svg>
   );
 }

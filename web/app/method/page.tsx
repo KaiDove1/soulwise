@@ -116,11 +116,11 @@ export default function Method() {
               <tbody>
                 {(v.by_minute ?? []).map((r) => (
                   <tr key={r.minute} className="border-t border-line/70">
-                    <td className="px-3 py-1.5">{r.minute}{r.minute >= 40 ? "+" : `–${r.minute + 5}`}</td>
-                    <td className="num px-3 py-1.5 text-right">{pct(r.accuracy)}</td>
-                    <td className="num px-3 py-1.5 text-right text-muted">{pct(r.richer_team)}</td>
-                    <td className="num px-3 py-1.5 text-right text-muted">{pct(r.ece, 2)}</td>
-                    <td className="num px-3 py-1.5 text-right text-muted">{r.n.toLocaleString()}</td>
+                    <td className="px-3 py-2">{r.minute}{r.minute >= 40 ? "+" : `–${r.minute + 5}`}</td>
+                    <td className="num px-3 py-2 text-right">{pct(r.accuracy)}</td>
+                    <td className="num px-3 py-2 text-right text-muted">{pct(r.richer_team)}</td>
+                    <td className="num px-3 py-2 text-right text-muted">{pct(r.ece, 2)}</td>
+                    <td className="num px-3 py-2 text-right text-muted">{r.n.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
