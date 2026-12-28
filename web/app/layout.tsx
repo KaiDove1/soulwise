@@ -11,7 +11,10 @@ const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin"] });
 export const viewport: Viewport = { themeColor: "#100f0e", colorScheme: "dark" };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
   title: { default: `${SITE_NAME}: ${TAGLINE}`, template: `%s | ${SITE_NAME}` },
+  openGraph: { siteName: SITE_NAME, type: "website", images: [{ url: "/og.png", width: 1200, height: 630, alt: `${SITE_NAME}: find the items that actually win` }] },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
   description:
     "Which Deadlock items actually win games. Win probability added per item, per hero, compared with what else you could buy in the same situation.",
 };
