@@ -8,6 +8,7 @@ from . import config as C
 from .aggregate import Index, matched, shrink, NT, NW
 
 MAX_DAYS = 5
+MIN_DAYS = 3
 
 
 def dense(ix, hero, item, tb, wb, r):
@@ -33,6 +34,10 @@ def run(log=print):
     ix.ii_fast = lambda a: np.where(iid[np.clip(np.searchsorted(iid, a), 0, len(iid) - 1)] == a,
                                     np.clip(np.searchsorted(iid, a), 0, len(iid) - 1), -1)
     files = sorted(C.SCORED.glob("*.parquet"))[-MAX_DAYS:]
+    if len(files) < MIN_DAYS:
+        # too little to judge the model on; keep the last full validation instead of replacing it
+        log(f"validate: {len(files)} scored day(s) available, need {MIN_DAYS}; keeping the existing validation")
+        return
     src = "[" + ",".join(f"'{f.as_posix()}'" for f in files) + "]"
     con = duckdb.connect()
     out = {"days": [f.stem for f in files]}
